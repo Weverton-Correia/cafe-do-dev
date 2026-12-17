@@ -47,6 +47,38 @@ LINKS_BUSCA = [
     "SOC — Indeed (júnior, remoto): https://br.indeed.com/q-analista-de-seguran%C3%A7a-soc-j%C3%BAnior-l-remoto-vagas.html",
 ]
 
+# Estudo do dia (trilha do repositório "estudos": Curso em Vídeo, Mundos 1 e 2).
+# Chave: data "AAAA-MM-DD". Responda "estudei" no Telegram quando terminar.
+ESTUDO_DO_DIA = {
+    # Etapa 1: Mundo 1 (recomeço em 17/12, prova em 23/12)
+    "2026-12-17": "Mundo 1, aulas 1 a 4 e aula 6 · desafios 1 a 4 (print, input, variáveis, tipos)",
+    "2026-12-18": "Mundo 1, aula 7 · desafios 5 a 15 (+ - * / // %, contas com dados reais)",
+    "2026-12-19": "Mundo 1, aula 8 · desafios 16 a 21 (import, math, random)",
+    "2026-12-20": "Opcional: refazer 2 desafios que você achou difíceis",
+    "2026-12-21": "Mundo 1, aula 9 · desafios 22 a 27 (len, upper, split, in, fatiamento)",
+    "2026-12-22": "Mundo 1, aula 10 · desafios 28 a 35 (if, else, comparações)",
+    "2026-12-23": "🎓 PROVA DE SAÍDA do Mundo 1, sem consultar (trilha/1-mundo1.md)",
+    # Etapa 2: férias, Mundo 2 (3 a 4 horas por dia)
+    "2026-12-24": "Mundo 2, aula 12 · desafios 36 a 45 + chamados (elif, and, or, not)",
+    "2026-12-25": "🎄 Natal: descanso",
+    "2026-12-26": "Mundo 2, aula 13 · desafios 46 a 56 + o 'pior dia' partes B e C (for, range)",
+    "2026-12-27": "Prática de for: refazer 3 desafios sem olhar + 3 exercícios de chamados",
+    "2026-12-28": "Mundo 2, aula 14 · desafios 57 a 65 + senha e soma até parar (while)",
+    "2026-12-29": "Mundo 2, aula 15 · desafios 66 a 71 (while True, break, continue)",
+    "2026-12-30": "Mini projeto: menu de chamados (exercicios/chamados/menu.py)",
+    "2026-12-31": "🎆 Revisão leve, só de manhã",
+    "2027-01-01": "🎆 Ano Novo: descanso",
+    "2027-01-02": "Pedir ao Claude 5 exercícios-surpresa de if e loops e resolver sem consultar",
+    "2027-01-03": "Explicar linha por linha os if do seu PR #1683 (simple-invoicing)",
+    "2027-01-04": "🎓 PROVA DE SAÍDA do Mundo 2, sem consultar (trilha/2-ferias-mundo2.md)",
+}
+# Quando o dia não está na lista acima
+ESTUDO_SEM_AGENDA = "Siga a trilha no repositório estudos (Etapa 3: Mundo 3, em janeiro)"
+
+# Issues: pausadas até terminar a Etapa 3 (regra 6 do plano de estudo).
+# Volte pra True em fevereiro.
+MOSTRAR_ISSUES = False
+
 # Repositórios onde o bot procura issues fáceis ("owner/repo")
 REPOS_ISSUES = [
     "SigmaHQ/pySigma",

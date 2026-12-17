@@ -13,9 +13,9 @@ import config
 ARQUIVO = Path(__file__).parent / "dados_tarefas.json"
 
 SEMENTE_DESAFIOS = [
-    "Aplicar em 3 vagas",
-    "Resolver 1 issue com o Claude",
-    "Estudar 30 min de SIEM/KQL",
+    "Ajustar título e Sobre do LinkedIn pra dev Python + segurança",
+    "Fixar os 5 repos no perfil do GitHub",
+    "Passar na prova de saída do Mundo 1 (23/12)",
 ]
 
 
@@ -125,6 +125,30 @@ def candidaturas_na_semana():
     return sum(
         1 for d in _carregar()["candidaturas"] if date.fromisoformat(d) >= segunda
     )
+
+
+def registrar_estudo():
+    """Marca hoje como dia de estudo (no máximo uma vez por dia)."""
+    dados = _carregar()
+    hoje = date.today().isoformat()
+    dias = dados.setdefault("estudos", [])
+    if hoje not in dias:
+        dias.append(hoje)
+        _salvar(dados)
+    return estudos_na_semana()
+
+
+def estudos_na_semana():
+    """Conta os dias de estudo desde a segunda-feira desta semana."""
+    hoje = date.today()
+    segunda = hoje - timedelta(days=hoje.weekday())
+    return sum(
+        1 for d in _carregar().get("estudos", []) if date.fromisoformat(d) >= segunda
+    )
+
+
+def estudou_hoje():
+    return date.today().isoformat() in _carregar().get("estudos", [])
 
 
 def obter_offset():

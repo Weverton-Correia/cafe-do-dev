@@ -8,6 +8,8 @@ Comandos no terminal:
 
 Respondendo ao bot no Telegram:
     apliquei <nº>   marca a vaga como aplicada (✅) e conta no placar
+    estudei         marca hoje como dia de estudo (conta no placar)
+    estudo          mostra o estudo de hoje
     feito <nº>      marca a issue ou o desafio como feito (✅)
     add <texto>     cria um desafio novo
     vaga <descrição> <link>   adiciona uma vaga pra acompanhar
@@ -24,7 +26,7 @@ from github_api import buscar_issues, meus_prs_abertos
 from telegram_bot import enviar, obter_updates
 
 AJUDA = (
-    "Comandos: apliquei <nº> | feito <nº> | add <texto> | "
+    "Comandos: apliquei <nº> | estudei | estudo | feito <nº> | add <texto> | "
     "vaga <descrição> <link> | lista | vagas | resumo"
 )
 
@@ -99,10 +101,28 @@ def _secao_prs():
 def _secao_placar():
     feitas = tarefas.candidaturas_na_semana()
     meta = config.META_CANDIDATURAS_DIA * 5
+    estudos = tarefas.estudos_na_semana()
     return (
         "📊 PLACAR DA SEMANA\n\n"
         f"Candidaturas: {feitas}/{meta}\n"
-        "Aplicar é a prioridade nº 1. Respondeu 'apliquei <nº>' já conta aqui."
+        f"Dias de estudo: {estudos}/5\n"
+        "Primeiro aplicar, depois estudar. 'apliquei <nº>' e 'estudei' contam aqui."
+    )
+
+
+def _estudo_de_hoje():
+    from datetime import date
+
+    return config.ESTUDO_DO_DIA.get(date.today().isoformat(), config.ESTUDO_SEM_AGENDA)
+
+
+def _secao_estudo():
+    feito = " ✅ (já estudou hoje)" if tarefas.estudou_hoje() else ""
+    return (
+        f"📚 ESTUDO DE HOJE — responda: estudei{feito}\n\n"
+        f"{_estudo_de_hoje()}\n\n"
+        "1 hora, digitando junto com a aula. Travou 20 min? Pede dica pro Claude.\n"
+        "No fim: commit e push no repositório estudos."
     )
 
 
@@ -115,10 +135,14 @@ def montar_digest():
         f"☕ CAFÉ DO DEV — {dias[hoje.weekday()]}, {hoje:%d/%m}",
         _secao_placar(),
         _secao_vagas(),
-        _secao_issues(),
+        _secao_estudo(),
+    ]
+    if config.MOSTRAR_ISSUES:
+        secoes.append(_secao_issues())
+    secoes += [
         _secao_desafios(),
         _secao_prs(),
-        "Bom dia e bora aplicar! 🚀",
+        "Bom dia! Primeiro as candidaturas, depois o estudo. 🚀",
     ]
     return "\n\n———\n\n".join(secoes)
 
@@ -158,6 +182,13 @@ def responder_comando(texto):
 
     if low.startswith("vaga "):
         return _adicionar_vaga(t[5:])
+
+    if low in ("estudei", "estudo feito"):
+        n = tarefas.registrar_estudo()
+        return f"📚 Boa! Dias de estudo na semana: {n}/5. Não esquece do commit no estudos."
+
+    if low in ("estudo", "hoje"):
+        return f"📚 Estudo de hoje:\n{_estudo_de_hoje()}"
 
     if low in ("lista", "tudo", "itens"):
         return montar_lista()

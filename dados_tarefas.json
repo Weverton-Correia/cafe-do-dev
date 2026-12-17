@@ -38,26 +38,27 @@
     {
       "id": 6,
       "tipo": "desafio",
-      "texto": "Aplicar em 3 vagas",
+      "texto": "Ajustar título e Sobre do LinkedIn pra dev Python + segurança",
       "url": null,
       "feito": false
     },
     {
       "id": 7,
       "tipo": "desafio",
-      "texto": "Resolver 1 issue com o Claude",
+      "texto": "Fixar os 5 repos no perfil do GitHub",
       "url": null,
       "feito": false
     },
     {
       "id": 8,
       "tipo": "desafio",
-      "texto": "Estudar 30 min de SIEM/KQL",
+      "texto": "Passar na prova de saída do Mundo 1 (23/12)",
       "url": null,
       "feito": false
     }
   ],
   "proximo_id": 11,
   "candidaturas": [],
-  "telegram_offset": 416467230
+  "telegram_offset": 416467230,
+  "estudos": []
 }
