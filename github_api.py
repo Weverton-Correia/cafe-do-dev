@@ -24,16 +24,56 @@ def _pedir(caminho):
         return json.load(resposta)
 
 
-def _tem_pr_aberto(repo, numero):
-    """True se já existe um PR aberto citando a issue (alguém já está nela)."""
+# Frases com que as pessoas "chamam" uma issue nos comentários
+FRASES_CLAIM = (
+    "i'd like to",
+    "i would like to",
+    "i'll take",
+    "i will take",
+    "i'll work",
+    "i will work",
+    "working on this",
+    "work on this",
+    "can i work",
+    "can i take",
+    "can i pick",
+    "picking this up",
+    "pick this up",
+    "assign me",
+    "assign this to me",
+    "assign it to me",
+    "i'm on it",
+    "i am on it",
+    "take this one",
+    "i'm interested",
+    "i am interested",
+    "started working",
+    "i'll give it a",
+)
+
+
+def _issue_ocupada(repo, numero):
+    """True se a issue já tem PR vinculado ou alguém a chamou nos comentários.
+
+    Lê a timeline da issue (comentários + referências cruzadas), bem mais
+    confiável que buscar o número no corpo dos PRs.
+    """
     try:
-        consulta = urllib.parse.urlencode(
-            {"q": f'repo:{repo} type:pr state:open "#{numero}"', "per_page": 1}
-        )
-        dados = _pedir(f"/search/issues?{consulta}")
-        return dados.get("total_count", 0) > 0
+        eventos = _pedir(f"/repos/{repo}/issues/{numero}/timeline?per_page=100")
     except Exception:
         return False  # na dúvida (erro de rede/limite), não esconde a issue
+    for ev in eventos:
+        tipo = ev.get("event")
+        if tipo == "cross-referenced":
+            fonte = ev.get("source", {}).get("issue", {})
+            pr = fonte.get("pull_request")
+            if pr and fonte.get("state") == "open":
+                return True  # já existe PR aberto ligado à issue
+        elif tipo == "commented":
+            corpo = (ev.get("body") or "").lower()
+            if any(frase in corpo for frase in FRASES_CLAIM):
+                return True  # alguém já chamou a issue
+    return False
 
 
 def _item_issue(repo, item):
@@ -87,7 +127,7 @@ def _buscar_globais(quantas, ja_vistos, min_estrelas=300, linguagem="python"):
         repo = item["repository_url"].split("/repos/")[-1]
         if _estrelas(repo) < min_estrelas:
             continue
-        if _tem_pr_aberto(repo, item["number"]):
+        if _issue_ocupada(repo, item["number"]):
             continue
         achadas.append(_item_issue(repo, item))
     return achadas
@@ -121,7 +161,7 @@ def buscar_issues(repos, labels, quantas):
             if item.get("assignee"):
                 continue
             # ...e sem PR aberto já atacando ela
-            if _tem_pr_aberto(repo, item["number"]):
+            if _issue_ocupada(repo, item["number"]):
                 continue
             achadas.append(_item_issue(repo, item))
 

@@ -47,7 +47,18 @@ def _secao_issues():
     )
     issues = tarefas.itens(tipo="issue", incluir_feitos=False)
     if not issues:
-        return "🛠️ ISSUES\n\nNenhuma issue livre agora. A gente caça junto."
+        return (
+            "🛠️ ISSUES\n\n"
+            "Nenhuma issue fácil livre agora (as boas são pegas em minutos).\n"
+            "Caça rápida — pegue uma ao vivo e comente que vai fazer:\n"
+            "• Python, mais novas: "
+            "https://github.com/search?q=label%3A%22good+first+issue%22"
+            "+language%3Apython+state%3Aopen+no%3Aassignee&type=issues&s=created&o=desc\n"
+            "• help wanted: https://github.com/search?q=label%3A%22help+wanted%22"
+            "+language%3Apython+state%3Aopen+no%3Aassignee&type=issues&s=created&o=desc\n"
+            "Ou melhor: ache um bug/teste faltando num repo que você usa e "
+            "a gente abre o PR (sem disputa)."
+        )
     linhas = ["🛠️ ISSUES — responda: feito <nº> (a gente resolve junto)", ""]
     linhas += [_linha(i) for i in issues]
     return "\n".join(linhas)
