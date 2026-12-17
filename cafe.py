@@ -1,0 +1,171 @@
+"""Café do Dev — assistente pessoal pelo Telegram.
+
+Comandos no terminal:
+    python cafe.py manha        # monta e envia o resumo da manhã
+    python cafe.py ler          # processa o que você respondeu ao bot
+    python cafe.py lista        # mostra todos os itens no terminal
+    python cafe.py teste        # envia uma mensagem de teste
+
+Respondendo ao bot no Telegram:
+    apliquei <nº>   marca a vaga como aplicada (✅) e conta no placar
+    feito <nº>      marca a issue ou o desafio como feito (✅)
+    add <texto>     cria um desafio novo
+    lista           mostra tudo com os números
+    vagas           mostra só as vagas
+    resumo          manda o resumo completo
+"""
+
+import sys
+
+import config
+import tarefas
+from github_api import buscar_issues, meus_prs_abertos
+from telegram_bot import enviar, obter_updates
+
+AJUDA = "Comandos: apliquei <nº> | feito <nº> | add <texto> | lista | vagas | resumo"
+
+
+def _linha(item):
+    marca = "✅" if item["feito"] else f"({item['id']})"
+    texto = f"{marca} {item['texto']}"
+    if item.get("url"):
+        texto += f"\n   {item['url']}"
+    return texto
+
+
+def _secao_vagas():
+    linhas = ["💼 VAGAS — responda: apliquei <nº>", ""]
+    linhas += [_linha(i) for i in tarefas.itens(tipo="vaga")]
+    linhas += ["", "🔎 Procurar mais:"]
+    linhas += [f"• {link}" for link in config.LINKS_BUSCA]
+    return "\n".join(linhas)
+
+
+def _secao_issues():
+    tarefas.sincronizar_issues(
+        buscar_issues(config.REPOS_ISSUES, config.LABELS_FACEIS, config.QUANTAS_ISSUES)
+    )
+    issues = tarefas.itens(tipo="issue", incluir_feitos=False)
+    if not issues:
+        return "🛠️ ISSUES\n\nNenhuma issue livre agora. A gente caça junto."
+    linhas = ["🛠️ ISSUES — responda: feito <nº> (a gente resolve junto)", ""]
+    linhas += [_linha(i) for i in issues]
+    return "\n".join(linhas)
+
+
+def _secao_desafios():
+    linhas = ["🎯 DESAFIOS — responda: feito <nº>", ""]
+    linhas += [_linha(i) for i in tarefas.itens(tipo="desafio")]
+    return "\n".join(linhas)
+
+
+def _secao_prs():
+    prs = meus_prs_abertos(config.GITHUB_USER)
+    if not prs:
+        return "📬 SEUS PRs\n\nNenhum PR aberto no momento."
+    linhas = ["📬 SEUS PRs ABERTOS", ""]
+    linhas += [f"• [{p['repo']}#{p['numero']}] {p['titulo']}" for p in prs]
+    return "\n".join(linhas)
+
+
+def _secao_placar():
+    feitas = tarefas.candidaturas_na_semana()
+    meta = config.META_CANDIDATURAS_DIA * 5
+    return (
+        "📊 PLACAR DA SEMANA\n\n"
+        f"Candidaturas: {feitas}/{meta}\n"
+        "Aplicar é a prioridade nº 1. Respondeu 'apliquei <nº>' já conta aqui."
+    )
+
+
+def montar_digest():
+    from datetime import date
+
+    dias = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+    hoje = date.today()
+    secoes = [
+        f"☕ CAFÉ DO DEV — {dias[hoje.weekday()]}, {hoje:%d/%m}",
+        _secao_placar(),
+        _secao_vagas(),
+        _secao_issues(),
+        _secao_desafios(),
+        _secao_prs(),
+        "Bom dia e bora aplicar! 🚀",
+    ]
+    return "\n\n———\n\n".join(secoes)
+
+
+def montar_lista():
+    linhas = ["📋 TUDO QUE ESTOU ACOMPANHANDO", ""]
+    for tipo, titulo in (("vaga", "Vagas"), ("issue", "Issues"), ("desafio", "Desafios")):
+        linhas.append(f"— {titulo} —")
+        linhas += [_linha(i) for i in tarefas.itens(tipo=tipo)]
+        linhas.append("")
+    return "\n".join(linhas).strip()
+
+
+def responder_comando(texto):
+    """Interpreta uma mensagem recebida no Telegram (não diferencia maiúsculas)."""
+    t = texto.strip()
+    partes = t.split()
+    low = t.lower()
+
+    if low.startswith("apliquei"):
+        if len(partes) >= 2 and partes[1].isdigit():
+            item = tarefas.marcar_feito(int(partes[1]))
+            if not item:
+                return "Não achei esse número. Veja a lista com 'lista'."
+            n = tarefas.registrar_candidatura()
+            return f"✅ '{item['texto']}' marcada! Candidaturas na semana: {n}"
+        return f"✅ Candidatura registrada! Na semana: {tarefas.registrar_candidatura()}"
+
+    if low.startswith("feito"):
+        if len(partes) >= 2 and partes[1].isdigit():
+            item = tarefas.marcar_feito(int(partes[1]))
+            return f"✅ Feito: {item['texto']}" if item else "Não achei esse número."
+        return "Use assim: feito <número>"
+
+    if low.startswith("add "):
+        return f"✅ Desafio {tarefas.adicionar('desafio', t[4:].strip())} adicionado."
+
+    if low in ("lista", "tudo", "itens"):
+        return montar_lista()
+    if low == "vagas":
+        return _secao_vagas()
+    if low in ("resumo", "manha", "manhã"):
+        return montar_digest()
+    return AJUDA
+
+
+def ler_telegram():
+    """Processa as mensagens enviadas ao bot e responde cada uma."""
+    offset = tarefas.obter_offset()
+    processados = 0
+    for update in obter_updates(offset):
+        offset = update["update_id"] + 1
+        texto = update.get("message", {}).get("text")
+        if texto:
+            enviar(responder_comando(texto))
+            processados += 1
+    tarefas.salvar_offset(offset)
+    return processados
+
+
+def main():
+    comando = sys.argv[1] if len(sys.argv) > 1 else "manha"
+    if comando == "manha":
+        enviar(montar_digest())
+        print("Resumo enviado.")
+    elif comando == "ler":
+        print(f"{ler_telegram()} mensagem(ns) processada(s).")
+    elif comando == "lista":
+        print(montar_lista())
+    elif comando == "teste":
+        enviar("✅ Teste do Café do Dev: funcionando!")
+        print("Teste enviado.")
+    else:
+        print(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,39 @@
+name: Café do Dev
+
+on:
+  schedule:
+    - cron: "0 10 * * *"   # 07:00 de Brasília — manda o resumo
+    - cron: "0 21 * * *"   # 18:00 de Brasília — processa as respostas
+  workflow_dispatch:         # botão para rodar na hora, pela aba Actions
+
+permissions:
+  contents: write            # para salvar o estado (dados_tarefas.json)
+
+jobs:
+  cafe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rodar o Café do Dev
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python cafe.py ler
+          if [ "$(date -u +%H)" = "10" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python cafe.py manha
+          fi
+
+      - name: Salvar o estado
+        run: |
+          git config user.name "cafe-do-dev[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f dados_tarefas.json
+          git commit -m "chore: atualiza estado [skip ci]" || echo "nada a salvar"
+          git push || echo "nada a enviar"
