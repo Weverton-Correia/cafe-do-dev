@@ -10,6 +10,7 @@ Respondendo ao bot no Telegram:
     apliquei <nº>   marca a vaga como aplicada (✅) e conta no placar
     feito <nº>      marca a issue ou o desafio como feito (✅)
     add <texto>     cria um desafio novo
+    vaga <descrição> <link>   adiciona uma vaga pra acompanhar
     lista           mostra tudo com os números
     vagas           mostra só as vagas
     resumo          manda o resumo completo
@@ -22,7 +23,10 @@ import tarefas
 from github_api import buscar_issues, meus_prs_abertos
 from telegram_bot import enviar, obter_updates
 
-AJUDA = "Comandos: apliquei <nº> | feito <nº> | add <texto> | lista | vagas | resumo"
+AJUDA = (
+    "Comandos: apliquei <nº> | feito <nº> | add <texto> | "
+    "vaga <descrição> <link> | lista | vagas | resumo"
+)
 
 
 def _linha(item):
@@ -34,11 +38,24 @@ def _linha(item):
 
 
 def _secao_vagas():
+    tarefas.sincronizar_vagas(config.VAGAS_FIXAS)
     linhas = ["💼 VAGAS — responda: apliquei <nº>", ""]
     linhas += [_linha(i) for i in tarefas.itens(tipo="vaga")]
-    linhas += ["", "🔎 Procurar mais:"]
+    linhas += ["", "🔎 Procurar mais (dev Python → AppSec → SOC):"]
     linhas += [f"• {link}" for link in config.LINKS_BUSCA]
+    linhas += ["", "Achou uma boa? Manda: vaga <descrição> <link>"]
     return "\n".join(linhas)
+
+
+def _adicionar_vaga(resto):
+    """'vaga Dev Python Jr na X https://...' → separa a descrição do link."""
+    partes = resto.split()
+    link = next((p for p in partes if p.startswith(("http://", "https://"))), None)
+    if not link:
+        return "Faltou o link. Use: vaga <descrição> <link>"
+    descricao = " ".join(p for p in partes if p != link).strip() or "Vaga sem descrição"
+    numero = tarefas.adicionar("vaga", descricao, link)
+    return f"✅ Vaga {numero} adicionada: {descricao}\nQuando aplicar: apliquei {numero}"
 
 
 def _secao_issues():
@@ -138,6 +155,9 @@ def responder_comando(texto):
 
     if low.startswith("add "):
         return f"✅ Desafio {tarefas.adicionar('desafio', t[4:].strip())} adicionado."
+
+    if low.startswith("vaga "):
+        return _adicionar_vaga(t[5:])
 
     if low in ("lista", "tudo", "itens"):
         return montar_lista()

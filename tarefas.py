@@ -82,6 +82,21 @@ def marcar_feito(id_item):
     return None
 
 
+def sincronizar_vagas(vagas):
+    """Adiciona as vagas do config que ainda não estão na lista (compara pelo link)."""
+    dados = _carregar()
+    urls = {i["url"] for i in dados["itens"] if i["tipo"] == "vaga"}
+    novas = 0
+    for texto, url in vagas:
+        if url not in urls:
+            _acrescentar(dados, "vaga", texto, url)
+            urls.add(url)
+            novas += 1
+    if novas:
+        _salvar(dados)
+    return novas
+
+
 def sincronizar_issues(issues):
     """Adiciona issues novas (por URL), sem duplicar nem reabrir as já feitas."""
     dados = _carregar()

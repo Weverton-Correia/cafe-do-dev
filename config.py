@@ -3,8 +3,12 @@
 # Seu usuário do GitHub (usado para listar seus PRs abertos)
 GITHUB_USER = "Weverton-Correia"
 
+# Meta: virar dev Python com foco em segurança, remoto (liberdade geográfica).
+# Trilhas: 1) dev Python júnior remoto  2) AppSec / DevSecOps  3) SOC (porta de entrada).
+
 # Vagas ESPECÍFICAS que o bot acompanha (você marca com "apliquei <nº>").
-# Cada item: ("descrição curta", "link")
+# Cada item: ("descrição curta", "link"). Vaga nova aqui entra no próximo resumo.
+# Pelo Telegram também dá: "vaga <descrição> <link>".
 VAGAS_FIXAS = [
     (
         "Analista de SOC N1 Jr (remoto, CLT) — Remotar",
@@ -28,16 +32,24 @@ VAGAS_FIXAS = [
     ),
 ]
 
-# Links de BUSCA (não são acompanhados; servem para procurar mais vagas)
+# Links de BUSCA (não são acompanhados; servem para procurar mais vagas).
+# No LinkedIn: f_E=2 = nível júnior/estágio, f_E=3 = assistente, f_WT=2 = remoto, f_WT=3 = híbrido.
 LINKS_BUSCA = [
-    "Python júnior: https://br.indeed.com/q-desenvolvedor-python-junior-l-remote-vagas.html",
-    "Segurança júnior: https://br.indeed.com/q-analista-de-seguran%C3%A7a-soc-j%C3%BAnior-l-remoto-vagas.html",
-    "LinkedIn entry-level: https://www.linkedin.com/jobs/search/?keywords=analista%20de%20seguran%C3%A7a&location=Brasil&f_E=2",
-    "Gupy: https://portal.gupy.io/",
+    # 1) Dev Python remoto (alvo principal)
+    "Dev Python — LinkedIn (júnior, remoto): https://www.linkedin.com/jobs/search/?keywords=desenvolvedor%20python&location=Brasil&f_E=2&f_WT=2",
+    "Dev Python — Indeed (júnior, remoto): https://br.indeed.com/q-desenvolvedor-python-junior-l-remote-vagas.html",
+    "Dev Python — Programathor: https://programathor.com.br/jobs-python",
+    "Dev Python — Gupy: https://portal.gupy.io/job-search/term=python",
+    # 2) AppSec / DevSecOps (dev + segurança)
+    "AppSec/DevSecOps — LinkedIn (remoto): https://www.linkedin.com/jobs/search/?keywords=devsecops%20OR%20appsec&location=Brasil&f_E=2%2C3&f_WT=2",
+    # 3) SOC (porta de entrada)
+    "SOC — LinkedIn (júnior, remoto/híbrido): https://www.linkedin.com/jobs/search/?keywords=analista%20SOC&location=Brasil&f_E=2&f_WT=2%2C3",
+    "SOC — Indeed (júnior, remoto): https://br.indeed.com/q-analista-de-seguran%C3%A7a-soc-j%C3%BAnior-l-remoto-vagas.html",
 ]
 
 # Repositórios onde o bot procura issues fáceis ("owner/repo")
 REPOS_ISSUES = [
+    "SigmaHQ/pySigma",
     "laramies/theHarvester",
     "prowler-cloud/prowler",
     "Pennyw0rth/NetExec",

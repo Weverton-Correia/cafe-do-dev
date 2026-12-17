@@ -9,7 +9,7 @@ Feito para atacar um gargalo real: aplicar para vagas com constância. O resumo 
 ## O que chega toda manhã
 
 - **Placar da semana:** quantas candidaturas você registrou, contra a meta.
-- **Vagas numeradas:** vagas específicas que o bot acompanha + links de busca para achar mais.
+- **Vagas numeradas:** vagas específicas que o bot acompanha + links de busca em três trilhas: **dev Python remoto**, **AppSec/DevSecOps** e **SOC** (porta de entrada).
 - **Issues fáceis:** issues abertas e sem dono (`good first issue` / `help wanted`), puxadas da API do GitHub.
 - **Desafios:** sua lista de tarefas.
 - **Seus PRs:** os pull requests que você tem abertos.
@@ -23,6 +23,7 @@ Cada item tem um **número**. Você marca respondendo ao bot.
 | `apliquei 3` | marca a **vaga 3** como aplicada (✅) e soma no placar |
 | `feito 9` | marca a **issue/desafio 9** como feito (✅) |
 | `add estudar nmap` | cria um desafio novo |
+| `vaga Dev Python Jr na X https://...` | adiciona uma vaga pra acompanhar (ganha número) |
 | `lista` | mostra tudo com os números |
 | `vagas` | mostra só as vagas |
 | `resumo` | manda o resumo completo |
