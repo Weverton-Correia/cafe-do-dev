@@ -55,20 +55,6 @@
       "texto": "Estudar 30 min de SIEM/KQL",
       "url": null,
       "feito": false
-    },
-    {
-      "id": 9,
-      "tipo": "issue",
-      "texto": "[prowler-cloud/prowler] Add Alibaba Cloud check mappings to the Cyber Essentials 3.3 compliance framework",
-      "url": "https://github.com/prowler-cloud/prowler/issues/12594",
-      "feito": false
-    },
-    {
-      "id": 10,
-      "tipo": "issue",
-      "texto": "[prowler-cloud/prowler] Add GCP check mappings to the Cyber Essentials 3.3 compliance framework",
-      "url": "https://github.com/prowler-cloud/prowler/issues/12592",
-      "feito": false
     }
   ],
   "proximo_id": 11,
