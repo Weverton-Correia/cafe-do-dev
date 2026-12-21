@@ -2,8 +2,9 @@ name: Café do Dev
 
 on:
   schedule:
-    - cron: "0 10 * * *"   # 07:00 de Brasília — manda o resumo
-    - cron: "0 21 * * *"   # 18:00 de Brasília — processa as respostas
+    - cron: "17 10 * * *"  # 07:17 de Brasília — manda o resumo
+    - cron: "17 21 * * *"  # 18:17 de Brasília — processa as respostas
+    # Minuto quebrado de propósito: na hora cheia o GitHub atrasa muito os agendamentos.
   workflow_dispatch:         # botão para rodar na hora, pela aba Actions
 
 permissions:
@@ -26,7 +27,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python cafe.py ler
-          if [ "$(date -u +%H)" = "10" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          # Decide pelo agendamento que disparou, não pela hora atual:
+          # o GitHub pode atrasar o run em horas, e aí a hora nunca bate.
+          if [ "${{ github.event.schedule }}" = "17 10 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python cafe.py manha
           fi
 
