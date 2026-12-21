@@ -151,6 +151,20 @@ def estudou_hoje():
     return date.today().isoformat() in _carregar().get("estudos", [])
 
 
+def marcar_circuito(codigo):
+    """Marca um desafio do Circuito Dev (ex.: 'd07') como feito. Devolve quantos já foram."""
+    dados = _carregar()
+    feitos = dados.setdefault("circuito", [])
+    if codigo not in feitos:
+        feitos.append(codigo)
+        _salvar(dados)
+    return len(feitos)
+
+
+def circuito_feitos():
+    return _carregar().get("circuito", [])
+
+
 def obter_offset():
     return _carregar().get("telegram_offset", 0)
 

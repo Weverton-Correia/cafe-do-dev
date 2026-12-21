@@ -11,6 +11,7 @@ Feito para atacar um gargalo real: aplicar para vagas com constância. O resumo 
 - **Placar da semana:** quantas candidaturas e quantos dias de estudo você registrou, contra a meta.
 - **Vagas numeradas:** vagas específicas que o bot acompanha + links de busca em três trilhas: **dev Python remoto**, **AppSec/DevSecOps** e **SOC** (porta de entrada).
 - **Estudo de hoje:** a aula e os desafios do dia, seguindo a trilha de estudo (`ESTUDO_DO_DIA` no `config.py`).
+- **Circuito Dev:** quantos dos 50 desafios de Python você já fez e qual é o próximo (lista em `CIRCUITO` no `config.py`).
 - **Issues fáceis** (liga/desliga com `MOSTRAR_ISSUES`): issues abertas e sem dono (`good first issue` / `help wanted`), puxadas da API do GitHub, ignorando as que já têm PR ou alguém chamou nos comentários.
 - **Desafios:** sua lista de tarefas.
 - **Seus PRs:** os pull requests que você tem abertos.
@@ -24,6 +25,8 @@ Cada item tem um **número**. Você marca respondendo ao bot.
 | `apliquei 3` | marca a **vaga 3** como aplicada (✅) e soma no placar |
 | `estudei` | marca hoje como dia de estudo (soma no placar) |
 | `estudo` | mostra o estudo de hoje |
+| `fiz d07` | marca o **desafio d07** do Circuito Dev como feito (também vale `fiz 7`) |
+| `circuito` | mostra o progresso do Circuito Dev e os próximos 3 desafios |
 | `feito 9` | marca a **issue/desafio 9** como feito (✅) |
 | `add estudar nmap` | cria um desafio novo |
 | `vaga Dev Python Jr na X https://...` | adiciona uma vaga pra acompanhar (ganha número) |

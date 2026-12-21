@@ -10,6 +10,8 @@ Respondendo ao bot no Telegram:
     apliquei <nº>   marca a vaga como aplicada (✅) e conta no placar
     estudei         marca hoje como dia de estudo (conta no placar)
     estudo          mostra o estudo de hoje
+    fiz d07         marca o desafio do Circuito Dev como feito
+    circuito        mostra o progresso e os próximos desafios do Circuito Dev
     feito <nº>      marca a issue ou o desafio como feito (✅)
     add <texto>     cria um desafio novo
     vaga <descrição> <link>   adiciona uma vaga pra acompanhar
@@ -26,8 +28,8 @@ from github_api import buscar_issues, meus_prs_abertos
 from telegram_bot import enviar, obter_updates
 
 AJUDA = (
-    "Comandos: apliquei <nº> | estudei | estudo | feito <nº> | add <texto> | "
-    "vaga <descrição> <link> | lista | vagas | resumo"
+    "Comandos: apliquei <nº> | estudei | estudo | fiz d07 | circuito | feito <nº> | "
+    "add <texto> | vaga <descrição> <link> | lista | vagas | resumo"
 )
 
 
@@ -98,6 +100,45 @@ def _secao_prs():
     return "\n".join(linhas)
 
 
+def _normalizar_desafio(texto):
+    """'d7', 'D07' ou '7' viram 'd07'. Devolve None se não for um desafio que existe."""
+    numero = texto.lower().removeprefix("d")
+    if not numero.isdigit():
+        return None
+    codigo = f"d{int(numero):02}"
+    return codigo if codigo in dict(config.CIRCUITO) else None
+
+
+def _proximos_desafios(quantos):
+    feitos = tarefas.circuito_feitos()
+    return [(c, t) for c, t in config.CIRCUITO if c not in feitos][:quantos]
+
+
+def _secao_circuito():
+    feitos = len(tarefas.circuito_feitos())
+    total = len(config.CIRCUITO)
+    proximos = _proximos_desafios(1)
+    if not proximos:
+        return (
+            f"🏁 CIRCUITO DEV: {feitos}/{total} 🏆 Terminou os 50! "
+            "Bora pra caça ao bug (estação 3)."
+        )
+    codigo, titulo = proximos[0]
+    return (
+        f"🏁 CIRCUITO DEV: {feitos}/{total}\n\n"
+        f"Próximo: {codigo} · {titulo}\n"
+        f"Testar: py testar.py {codigo} · Passou? Responda: fiz {codigo}"
+    )
+
+
+def _comando_circuito():
+    proximos = _proximos_desafios(3)
+    linhas = [_secao_circuito()]
+    if len(proximos) > 1:
+        linhas += ["", "Depois:"] + [f"• {c} · {t}" for c, t in proximos[1:]]
+    return "\n".join(linhas)
+
+
 def _secao_placar():
     feitas = tarefas.candidaturas_na_semana()
     meta = config.META_CANDIDATURAS_DIA * 5
@@ -136,6 +177,7 @@ def montar_digest():
         _secao_placar(),
         _secao_vagas(),
         _secao_estudo(),
+        _secao_circuito(),
     ]
     if config.MOSTRAR_ISSUES:
         secoes.append(_secao_issues())
@@ -186,6 +228,18 @@ def responder_comando(texto):
     if low in ("estudei", "estudo feito"):
         n = tarefas.registrar_estudo()
         return f"📚 Boa! Dias de estudo na semana: {n}/5. Não esquece do commit no estudos."
+
+    if low.startswith("fiz"):
+        codigo = _normalizar_desafio(partes[1]) if len(partes) >= 2 else None
+        if not codigo:
+            return "Use assim: fiz d07 (de d01 a d50)"
+        n = tarefas.marcar_circuito(codigo)
+        prox = _proximos_desafios(1)
+        depois = f"\nPróximo: {prox[0][0]} · {prox[0][1]}" if prox else "\n🏆 Terminou os 50!"
+        return f"🏁 {codigo} feito! Circuito: {n}/{len(config.CIRCUITO)}{depois}"
+
+    if low == "circuito":
+        return _comando_circuito()
 
     if low in ("estudo", "hoje"):
         return f"📚 Estudo de hoje:\n{_estudo_de_hoje()}"
