@@ -114,18 +114,32 @@ def _proximos_desafios(quantos):
     return [(c, t) for c, t in config.CIRCUITO if c not in feitos][:quantos]
 
 
+def _barra(feitos, total, tamanho=10):
+    """Barra de progresso: 🟩 bloco completo, 🟨 bloco em andamento, ⬜ falta.
+
+    Com 50 desafios e 10 quadrados, cada quadrado vale 5 desafios.
+    Ex.: 7 de 50 → 🟩🟨⬜⬜⬜⬜⬜⬜⬜⬜ 7/50 (14%)
+    """
+    cheios = feitos * tamanho // total
+    barra = "🟩" * cheios
+    if feitos * tamanho % total and cheios < tamanho:
+        barra += "🟨"
+    barra += "⬜" * (tamanho - len(barra))  # cada quadrado é 1 caractere
+    return f"{barra} {feitos}/{total} ({feitos * 100 // total}%)"
+
+
 def _secao_circuito():
     feitos = len(tarefas.circuito_feitos())
     total = len(config.CIRCUITO)
     proximos = _proximos_desafios(1)
     if not proximos:
         return (
-            f"🏁 CIRCUITO DEV: {feitos}/{total} 🏆 Terminou os 50! "
+            f"🏁 CIRCUITO DEV\n{_barra(feitos, total)}\n🏆 Terminou os 50! "
             "Bora pra caça ao bug (estação 3)."
         )
     codigo, titulo = proximos[0]
     return (
-        f"🏁 CIRCUITO DEV: {feitos}/{total}\n\n"
+        f"🏁 CIRCUITO DEV\n{_barra(feitos, total)}\n\n"
         f"Próximo: {codigo} · {titulo}\n"
         f"Testar: py testar.py {codigo} · Passou? Responda: fiz {codigo}"
     )
@@ -236,7 +250,7 @@ def responder_comando(texto):
         n = tarefas.marcar_circuito(codigo)
         prox = _proximos_desafios(1)
         depois = f"\nPróximo: {prox[0][0]} · {prox[0][1]}" if prox else "\n🏆 Terminou os 50!"
-        return f"🏁 {codigo} feito! Circuito: {n}/{len(config.CIRCUITO)}{depois}"
+        return f"🏁 {codigo} feito!\n{_barra(n, len(config.CIRCUITO))}{depois}"
 
     if low == "circuito":
         return _comando_circuito()
