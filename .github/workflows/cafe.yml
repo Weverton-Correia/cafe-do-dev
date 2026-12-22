@@ -11,7 +11,13 @@ on:
     - cron: "47 12 * * *"
     - cron: "17 21 * * *"  # 18:17 de Brasília — processa as respostas
     # Minuto quebrado de propósito: na hora cheia o GitHub atrasa muito os agendamentos.
-  workflow_dispatch:         # botão para rodar na hora, pela aba Actions
+  workflow_dispatch:         # botão na aba Actions, ou disparo externo pela API (cron-job.org)
+    inputs:
+      modo:
+        description: "manha = manda sempre; auto = só se ainda não mandou hoje; ler = só lê as respostas"
+        default: manha
+        type: choice
+        options: [manha, auto, ler]
 
 concurrency:                 # um run por vez: o próximo espera e já vê o estado salvo
   group: cafe
@@ -38,7 +44,11 @@ jobs:
         run: |
           python cafe.py ler
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python cafe.py manha          # botão: manda sempre
+            case "${{ inputs.modo }}" in
+              auto) python cafe.py manha-auto ;;  # disparo externo diário
+              ler)  ;;                            # só processou as respostas
+              *)    python cafe.py manha ;;       # botão: manda sempre
+            esac
           elif [ "${{ github.event.schedule }}" != "17 21 * * *" ]; then
             python cafe.py manha-auto     # só a primeira tentativa do dia envia
           fi
