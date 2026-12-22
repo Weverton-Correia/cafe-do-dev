@@ -9,7 +9,7 @@ Feito para atacar um gargalo real: aplicar para vagas com constância. O resumo 
 ## O que chega toda manhã
 
 - **Placar da semana:** quantas candidaturas e quantos dias de estudo você registrou, contra a meta.
-- **Vagas numeradas:** vagas específicas que o bot acompanha + links de busca em três trilhas: **dev Python remoto**, **AppSec/DevSecOps** e **SOC** (porta de entrada).
+- **Vagas numeradas:** vagas específicas que o bot acompanha + links de busca em três trilhas: **DevOps/Cloud júnior**, **SRE júnior** e **Infra com cloud** (ponte).
 - **Estudo de hoje:** a aula e os desafios do dia, seguindo a trilha de estudo (`ESTUDO_DO_DIA` no `config.py`).
 - **Circuito Dev:** quantos dos 50 desafios de Python você já fez e qual é o próximo (lista em `CIRCUITO` no `config.py`).
 - **Issues fáceis** (liga/desliga com `MOSTRAR_ISSUES`): issues abertas e sem dono (`good first issue` / `help wanted`), puxadas da API do GitHub, ignorando as que já têm PR ou alguém chamou nos comentários.

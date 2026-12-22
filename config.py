@@ -3,49 +3,30 @@
 # Seu usuário do GitHub (usado para listar seus PRs abertos)
 GITHUB_USER = "Weverton-Correia"
 
-# Meta: virar dev Python com foco em segurança, remoto (liberdade geográfica).
-# Trilhas: 1) dev Python júnior remoto  2) AppSec / DevSecOps  3) SOC (porta de entrada).
+# Meta (22/12): DevOps / Cloud com tempero de segurança, remoto (liberdade geográfica).
+# Trilhas: 1) DevOps / Cloud júnior  2) SRE júnior  3) Analista de Infra com cloud (ponte).
 
 # Vagas ESPECÍFICAS que o bot acompanha (você marca com "apliquei <nº>").
 # Cada item: ("descrição curta", "link"). Vaga nova aqui entra no próximo resumo.
 # Pelo Telegram também dá: "vaga <descrição> <link>".
-VAGAS_FIXAS = [
-    (
-        "Analista de SOC N1 Jr (remoto, CLT) — Remotar",
-        "https://remotar.com.br/job/175243/empregare.com/analista-de-soc-n1-jr",
-    ),
-    (
-        "Skyone — Analista Seg. Info Jr (SOC)",
-        "https://vaguinhas.com.br/vagas/analista-de-seguranca-da-informacao-junior-soc-skyone-37c1016cdd",
-    ),
-    (
-        "Unifique — Analista de SOC Júnior",
-        "https://www.alertavagasremotas.com.br/2026/09/vaga-home-office-na-unifique.html",
-    ),
-    (
-        "Analista de SOC Júnior noturno — melhoresempregos",
-        "https://www.melhoresempregos.com/vaga/analista-de-soc-junior-noturno/remoto/335866/",
-    ),
-    (
-        "LWSA — Analista Seg. Info Jr",
-        "https://remotar.com.br/job/170717/lwsa/analista-de-seguranca-da-informacao-junior",
-    ),
-]
+# (As 5 vagas de SOC saíram em 22/12, com a virada pra DevOps.)
+VAGAS_FIXAS = []
 
 # Links de BUSCA (não são acompanhados; servem para procurar mais vagas).
 # No LinkedIn: f_E=2 = nível júnior/estágio, f_E=3 = assistente, f_WT=2 = remoto, f_WT=3 = híbrido.
 LINKS_BUSCA = [
-    # 1) Dev Python remoto (alvo principal)
-    "Dev Python — LinkedIn (júnior, remoto): https://www.linkedin.com/jobs/search/?keywords=desenvolvedor%20python&location=Brasil&f_E=2&f_WT=2",
-    "Dev Python — Indeed (júnior, remoto): https://br.indeed.com/q-desenvolvedor-python-junior-l-remote-vagas.html",
-    "Dev Python — Programathor: https://programathor.com.br/jobs-python",
-    "Dev Python — Gupy: https://portal.gupy.io/job-search/term=python",
-    # 2) AppSec / DevSecOps (dev + segurança)
-    "AppSec/DevSecOps — LinkedIn (remoto): https://www.linkedin.com/jobs/search/?keywords=devsecops%20OR%20appsec&location=Brasil&f_E=2%2C3&f_WT=2",
-    # 3) SOC (porta de entrada)
-    "SOC — LinkedIn (júnior, remoto/híbrido): https://www.linkedin.com/jobs/search/?keywords=analista%20SOC&location=Brasil&f_E=2&f_WT=2%2C3",
-    "SOC — Indeed (júnior, remoto): https://br.indeed.com/q-analista-de-seguran%C3%A7a-soc-j%C3%BAnior-l-remoto-vagas.html",
+    # 1) DevOps / Cloud júnior (alvo principal)
+    "DevOps — LinkedIn (júnior, remoto): https://www.linkedin.com/jobs/search/?keywords=devops&location=Brasil&f_E=2&f_WT=2",
+    "Cloud — LinkedIn (júnior, remoto): https://www.linkedin.com/jobs/search/?keywords=cloud%20engineer%20OR%20analista%20cloud&location=Brasil&f_E=2&f_WT=2",
+    "DevOps — Indeed (júnior, remoto): https://br.indeed.com/q-devops-junior-l-remoto-vagas.html",
+    "DevOps — Gupy: https://portal.gupy.io/job-search/term=devops",
+    # 2) SRE júnior
+    "SRE — LinkedIn (júnior/assistente, remoto): https://www.linkedin.com/jobs/search/?keywords=SRE%20OR%20site%20reliability&location=Brasil&f_E=2%2C3&f_WT=2",
+    # 3) Infra com cloud (ponte: usa a minha experiência de infra)
+    "Infra + cloud — LinkedIn (remoto/híbrido): https://www.linkedin.com/jobs/search/?keywords=analista%20de%20infraestrutura%20cloud&location=Brasil&f_E=2%2C3&f_WT=2%2C3",
+    "Infra + cloud — Gupy: https://portal.gupy.io/job-search/term=infraestrutura%20cloud",
 ]
+
 
 # Estudo do dia (trilha do repositório "estudos": Curso em Vídeo, Mundos 1 e 2).
 # Chave: data "AAAA-MM-DD". Responda "estudei" no Telegram quando terminar.

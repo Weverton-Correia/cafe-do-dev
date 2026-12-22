@@ -46,8 +46,10 @@ def _linha(item):
 def _secao_vagas():
     tarefas.sincronizar_vagas(config.VAGAS_FIXAS)
     linhas = ["💼 VAGAS — responda: apliquei <nº>", ""]
-    linhas += [_linha(i) for i in tarefas.itens(tipo="vaga")]
-    linhas += ["", "🔎 Procurar mais (dev Python → AppSec → SOC):"]
+    vagas = tarefas.itens(tipo="vaga")
+    vazio = ["(nenhuma acompanhada agora: procure nos links abaixo)"]
+    linhas += [_linha(i) for i in vagas] or vazio
+    linhas += ["", "🔎 Procurar mais (DevOps/Cloud → SRE → Infra com cloud):"]
     linhas += [f"• {link}" for link in config.LINKS_BUSCA]
     linhas += ["", "Achou uma boa? Manda: vaga <descrição> <link>"]
     return "\n".join(linhas)

@@ -1,41 +1,6 @@
 {
   "itens": [
     {
-      "id": 1,
-      "tipo": "vaga",
-      "texto": "Analista de SOC N1 Jr (remoto, CLT) — Remotar",
-      "url": "https://remotar.com.br/job/175243/empregare.com/analista-de-soc-n1-jr",
-      "feito": false
-    },
-    {
-      "id": 2,
-      "tipo": "vaga",
-      "texto": "Skyone — Analista Seg. Info Jr (SOC)",
-      "url": "https://vaguinhas.com.br/vagas/analista-de-seguranca-da-informacao-junior-soc-skyone-37c1016cdd",
-      "feito": false
-    },
-    {
-      "id": 3,
-      "tipo": "vaga",
-      "texto": "Unifique — Analista de SOC Júnior",
-      "url": "https://www.alertavagasremotas.com.br/2026/09/vaga-home-office-na-unifique.html",
-      "feito": false
-    },
-    {
-      "id": 4,
-      "tipo": "vaga",
-      "texto": "Analista de SOC Júnior noturno — melhoresempregos",
-      "url": "https://www.melhoresempregos.com/vaga/analista-de-soc-junior-noturno/remoto/335866/",
-      "feito": false
-    },
-    {
-      "id": 5,
-      "tipo": "vaga",
-      "texto": "LWSA — Analista Seg. Info Jr",
-      "url": "https://remotar.com.br/job/170717/lwsa/analista-de-seguranca-da-informacao-junior",
-      "feito": false
-    },
-    {
       "id": 6,
       "tipo": "desafio",
       "texto": "Ajustar título e Sobre do LinkedIn pra dev Python + segurança",
