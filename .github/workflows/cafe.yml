@@ -2,10 +2,20 @@ name: Café do Dev
 
 on:
   schedule:
-    - cron: "17 10 * * *"  # 07:17 de Brasília — manda o resumo
+    # Resumo da manhã: várias tentativas (07:17 a 09:47 de Brasília), porque o
+    # GitHub atrasa ou pula agendamentos. Só a primeira que chegar envia.
+    - cron: "17 10 * * *"
+    - cron: "47 10 * * *"
+    - cron: "17 11 * * *"
+    - cron: "47 11 * * *"
+    - cron: "47 12 * * *"
     - cron: "17 21 * * *"  # 18:17 de Brasília — processa as respostas
     # Minuto quebrado de propósito: na hora cheia o GitHub atrasa muito os agendamentos.
   workflow_dispatch:         # botão para rodar na hora, pela aba Actions
+
+concurrency:                 # um run por vez: o próximo espera e já vê o estado salvo
+  group: cafe
+  cancel-in-progress: false
 
 permissions:
   contents: write            # para salvar o estado (dados_tarefas.json)
@@ -27,10 +37,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python cafe.py ler
-          # Decide pelo agendamento que disparou, não pela hora atual:
-          # o GitHub pode atrasar o run em horas, e aí a hora nunca bate.
-          if [ "${{ github.event.schedule }}" = "17 10 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python cafe.py manha
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python cafe.py manha          # botão: manda sempre
+          elif [ "${{ github.event.schedule }}" != "17 21 * * *" ]; then
+            python cafe.py manha-auto     # só a primeira tentativa do dia envia
           fi
 
       - name: Salvar o estado

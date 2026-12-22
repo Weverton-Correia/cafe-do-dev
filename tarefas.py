@@ -165,6 +165,17 @@ def circuito_feitos():
     return _carregar().get("circuito", [])
 
 
+def resumo_enviado_em():
+    """Data (AAAA-MM-DD, de Brasília) do último resumo da manhã enviado."""
+    return _carregar().get("resumo_enviado_em")
+
+
+def marcar_resumo_enviado(dia):
+    dados = _carregar()
+    dados["resumo_enviado_em"] = dia
+    _salvar(dados)
+
+
 def obter_offset():
     return _carregar().get("telegram_offset", 0)
 

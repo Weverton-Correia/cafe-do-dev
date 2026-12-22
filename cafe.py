@@ -2,6 +2,7 @@
 
 Comandos no terminal:
     python cafe.py manha        # monta e envia o resumo da manhã
+    python cafe.py manha-auto   # idem, mas só uma vez por dia e a partir das 7h
     python cafe.py ler          # processa o que você respondeu ao bot
     python cafe.py lista        # mostra todos os itens no terminal
     python cafe.py teste        # envia uma mensagem de teste
@@ -21,6 +22,7 @@ Respondendo ao bot no Telegram:
 """
 
 import sys
+from datetime import datetime, timedelta, timezone
 
 import config
 import tarefas
@@ -281,11 +283,35 @@ def ler_telegram():
     return processados
 
 
+BRASILIA = timezone(timedelta(hours=-3))  # sem horário de verão desde 2019
+
+
+def _resumo_automatico():
+    """Envia o resumo se já passou das 7h e ainda não foi enviado hoje.
+
+    O GitHub atrasa (ou pula) agendamentos, então o workflow tenta várias
+    vezes de manhã; só a primeira tentativa que chegar depois das 7h envia.
+    """
+    agora = datetime.now(BRASILIA)
+    hoje = agora.date().isoformat()
+    if tarefas.resumo_enviado_em() == hoje:
+        return "Resumo de hoje já foi enviado."
+    if agora.hour < 7:
+        return "Ainda não são 7h em Brasília."
+    enviar(montar_digest())
+    tarefas.marcar_resumo_enviado(hoje)
+    return "Resumo enviado."
+
+
 def main():
     comando = sys.argv[1] if len(sys.argv) > 1 else "manha"
     if comando == "manha":
         enviar(montar_digest())
+        dia = datetime.now(BRASILIA).date().isoformat()
+        tarefas.marcar_resumo_enviado(dia)
         print("Resumo enviado.")
+    elif comando == "manha-auto":
+        print(_resumo_automatico())
     elif comando == "ler":
         print(f"{ler_telegram()} mensagem(ns) processada(s).")
     elif comando == "lista":
